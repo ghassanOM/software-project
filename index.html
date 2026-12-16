@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>محفظة الوثائق الرسمية</title>
+
+  <!-- مكتبة اختيار الدولة -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.2.1/css/intlTelInput.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.2.1/js/intlTelInput.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #1769aa;
+      --primary-dark: #104c80;
+      --background: #f3f6fa;
+      --surface: #ffffff;
+      --text: #1d2939;
+      --muted: #667085;
+      --border: #dce3eb;
+      --success: #16804a;
+      --danger: #c62828;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--background);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .hidden { display: none !important; }
+
+    /* صفحة الدخول */
+    .auth-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .welcome-panel {
+      background: linear-gradient(145deg, #123b67, #1769aa);
+      color: white;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand { font-size: 20px; font-weight: bold; }
+    .welcome-message { max-width: 500px; margin: auto; padding: 35px 0; }
+    .welcome-message h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.4; margin-bottom: 16px; }
+    .welcome-message p { color: #e2edf9; line-height: 1.8; font-size: 17px; }
+    .welcome-footer { color: #d6e5f5; font-size: 13px; }
+
+    .login-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 12px 36px rgba(29, 41, 57, 0.08);
+    }
+
+    .eyebrow { color: var(--primary); font-size: 13px; font-weight: bold; margin-top: 10px; }
+    h2 { margin: 10px 0; font-size: 26px; }
+    .description { color: var(--muted); line-height: 1.8; margin-bottom: 24px; }
+    .field-label { display: block; font-weight: bold; font-size: 14px; margin-bottom: 8px; }
+
+    .phone-wrap { width: 100%; margin-bottom: 16px; direction: ltr; }
+    .iti { width: 100%; display: block; direction: ltr; }
+    .iti input {
+      width: 100%; height: 50px; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px 10px 52px !important;
+      direction: ltr; text-align: left; outline: none; background: white;
+    }
+    .iti input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(23, 105, 170, 0.12); }
+
+    .password-input {
+      width: 100%; height: 50px; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; outline: none; background: white;
+      margin-bottom: 20px; font-size: 16px; direction: ltr; text-align: left;
+    }
+    .password-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(23, 105, 170, 0.12); }
+
+    .primary-button {
+      width: 100%; min-height: 48px; padding: 12px 16px;
+      background: var(--primary); color: white; border: 0;
+      border-radius: 10px; font-weight: bold; transition: background 0.2s;
+    }
+    .primary-button:hover:not(:disabled) { background: var(--primary-dark); }
+
+    .message { font-size: 14px; line-height: 1.8; margin-top: 12px; text-align: center; }
+    .error { color: var(--danger); }
+    .success { color: var(--success); }
+
+    .account-switch { text-align: center; margin-top: 20px; font-size: 14px; color: var(--muted); }
+    .text-button { color: var(--primary); background: transparent; border: 0; padding: 4px 8px; font-weight: bold; cursor: pointer; }
+
+    /* النوافذ المنبثقة (Modals) */
+    .modal {
+      position: fixed; inset: 0; z-index: 1000; background: rgba(16, 24, 40, 0.75);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-card {
+      width: 100%; max-width: 420px; background: white;
+      border-radius: 20px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    .image-modal-card {
+      max-width: 90vw; max-height: 90vh; background: transparent;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .full-image {
+      max-width: 100%; max-height: 80vh; object-fit: contain;
+      border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); background: #000;
+    }
+    .close-image-btn {
+      margin-top: 15px; background: #ffffff; color: var(--text); border: 0;
+      padding: 10px 24px; border-radius: 20px; font-weight: bold; cursor: pointer;
+    }
+
+    /* لوحة التحكم والوثائق */
+    .dashboard { min-height: 100vh; padding-bottom: 40px; }
+    .dashboard-header {
+      background: linear-gradient(130deg, #123b67, #1769aa);
+      color: white; padding: 28px 20px 35px;
+    }
+    .header-content, .dashboard-content { max-width: 1100px; margin: auto; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .header-top .text-button { color: white; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 8px; }
+
+    .user-info { display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.15); font-size: 20px; overflow: hidden; object-fit: cover; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .small-label { display: block; font-size: 12px; color: #dceafa; margin-bottom: 3px; }
+
+    .dashboard-heading { margin-top: 25px; }
+    .dashboard-heading h1 { margin: 0 0 8px; font-size: 28px; }
+    .dashboard-heading p { color: #e2edf9; margin: 0; }
+
+    .dashboard-content { padding: 28px 20px; }
+    .section-title h2 { font-size: 22px; margin: 0 0 6px; }
+    .section-title p { color: var(--muted); margin: 0 0 24px; }
+
+    .documents-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;
+    }
+    .document-card {
+      background: white; border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; box-shadow: 0 3px 12px rgba(29, 41, 57, 0.04);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .document-heading {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px;
+    }
+    .document-title { display: flex; align-items: center; gap: 12px; }
+    .document-icon {
+      width: 44px; height: 44px; display: grid; place-items: center;
+      background: #eaf3fc; border-radius: 12px; font-size: 20px;
+    }
+    .document-title h3 { font-size: 16px; margin: 0 0 4px; }
+    .document-code { color: var(--muted); font-size: 12px; }
+
+    .status {
+      background: #f2f4f7; color: #667085; border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 500;
+    }
+    .status.uploaded { background: #e7f7ee; color: var(--success); }
+
+    .image-preview-container {
+      position: relative; cursor: pointer; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); background: #f8fafc; text-align: center; margin-bottom: 12px;
+    }
+    .image-preview-container:hover .image-overlay { opacity: 1; }
+    .preview-image {
+      display: block; width: 100%; height: 180px; object-fit: contain; padding: 8px; background: #ffffff;
+    }
+    .image-overlay {
+      position: absolute; inset: 0; background: rgba(0, 0, 0, 0.4);
+      display: flex; align-items: center; justify-content: center; color: white;
+      font-weight: bold; font-size: 14px; opacity: 0; transition: opacity 0.2s ease;
+    }
+
+    .upload-area {
+      display: block; border: 2px dashed #b8c5d5; border-radius: 12px;
+      padding: 24px 12px; text-align: center; background: #f9fbfd; cursor: pointer; transition: background 0.2s;
+    }
+    .upload-area:hover { background: #f0f4f8; border-color: var(--primary); }
+    .upload-area input { display: none; }
+    .upload-icon { font-size: 28px; margin-bottom: 8px; }
+    .upload-area strong { display: block; font-size: 14px; color: var(--text); }
+    .upload-area small { display: block; color: var(--muted); margin-top: 6px; }
+
+    .document-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .remove-button { border: 0; background: transparent; color: var(--danger); padding: 6px; font-size: 13px; cursor: pointer; }
+
+    .toast {
+      position: fixed; left: 20px; bottom: 20px; z-index: 2000;
+      background: #182230; color: white; border-radius: 10px;
+      padding: 12px 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+      transform: translateY(10px);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* حالة الصلاحية والتنبيهات */
+    .status.soon { background: #fff4e5; color: #b54708; }
+    .status.expired { background: #fdecec; color: var(--danger); }
+
+    .expiry-alerts {
+      background: #fff8eb; border: 1px solid #fcd9a8; border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 20px;
+    }
+    .expiry-alerts h3 { margin: 0 0 8px; font-size: 15px; color: #b54708; }
+    .expiry-alerts ul { margin: 0; padding-inline-start: 20px; line-height: 1.9; font-size: 14px; }
+    .expiry-alerts .expired { color: var(--danger); font-weight: bold; }
+
+    .section-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
+    .add-doc-button { width: auto; min-height: 42px; padding: 8px 18px; }
+
+    /* بيانات المستند */
+    .doc-details {
+      list-style: none; margin: 0 0 14px; padding: 10px 12px; background: #f8fafc;
+      border-radius: 10px; font-size: 13px; line-height: 1.9; color: var(--muted);
+    }
+    .doc-details b { color: var(--text); font-weight: 600; }
+
+    /* صفحات المستند */
+    .files-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .file-thumb {
+      position: relative; height: 96px; border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; background: #fff; cursor: pointer;
+    }
+    .file-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pdf-tile { display: grid; place-items: center; height: 100%; font-size: 13px; color: var(--primary); font-weight: bold; text-align: center; }
+    .thumb-actions { position: absolute; inset-inline: 4px; bottom: 4px; display: flex; justify-content: space-between; }
+    .thumb-btn {
+      width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92);
+      font-size: 12px; text-decoration: none; display: grid; place-items: center; color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .thumb-btn.danger { color: var(--danger); }
+    .add-file-tile {
+      height: 96px; display: grid; place-items: center; border: 2px dashed #b8c5d5; border-radius: 10px;
+      color: var(--muted); font-size: 13px; cursor: pointer; background: #f9fbfd; text-align: center;
+    }
+    .add-file-tile:hover { border-color: var(--primary); color: var(--primary); }
+    .add-file-tile input { display: none; }
+    .document-actions { flex-wrap: wrap; gap: 6px; }
+
+    /* حقول النماذج */
+    .modal-card { max-height: 92vh; overflow-y: auto; }
+    .form-input {
+      width: 100%; height: 46px; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; outline: none; background: white; margin-bottom: 12px; font-size: 15px;
+    }
+    .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(23, 105, 170, 0.12); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-buttons { display: flex; gap: 10px; margin-top: 6px; }
+    .secondary-button { background: var(--muted) !important; }
+    .share-link-row { display: flex; gap: 8px; margin-top: 12px; }
+    .share-link-row input { direction: ltr; text-align: left; margin: 0; font-size: 13px; }
+    .share-link-row button { width: auto; white-space: nowrap; }
+    .forgot-link { display: block; margin: -8px 0 16px; font-size: 13px; }
+
+    /* شروط كلمة المرور: يُشطب الشرط ويتحول للأخضر عند تحقيقه */
+    .pw-rules { margin: -10px 0 16px; }
+    .pw-meter { height: 5px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+    .pw-meter span { display: block; height: 100%; width: 0; transition: width 0.2s ease, background 0.2s ease; }
+    .pw-meter span.weak { background: var(--danger); }
+    .pw-meter span.medium { background: #f59e0b; }
+    .pw-meter span.strong { background: var(--success); }
+    .pw-rules ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 12.5px; }
+    .pw-rules li { color: var(--muted); }
+    .pw-rules li::before { content: "○"; display: inline-block; width: 16px; }
+    .pw-rules li.ok { color: var(--success); text-decoration: line-through; }
+    .pw-rules li.ok::before { content: "✓"; font-weight: bold; }
+
+    /* وضع الاختبار: عرض رمز التحقق على الشاشة */
+    .dev-code {
+      background: #fff8eb; border: 1px dashed #f5b04c; color: #b54708; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 14px; font-size: 13px; text-align: center;
+    }
+    .dev-code b { display: block; font-size: 22px; letter-spacing: 4px; margin-top: 4px; direction: ltr; }
+
+    @media (max-width: 800px) {
+      .auth-page { grid-template-columns: 1fr; }
+      .welcome-panel { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- واجهة تسجيل الدخول / إنشاء حساب -->
+  <main id="authPage" class="auth-page">
+    <section class="welcome-panel">
+      <div class="brand">🛡️ محفظة الوثائق</div>
+      <div class="welcome-message">
+        <h1 id="welcomeTitle">تسجيل الدخول للنظام</h1>
+        <p>نظام محلي آمن لإدارة الوثائق الرسمية بواسطة رقم الهاتف وكلمة المرور مع التحقق الثنائي.</p>
+      </div>
+      <div class="welcome-footer">نظام التخزين المحلي المحمي</div>
+    </section>
+
+    <section class="login-panel">
+      <div class="login-card">
+        <p class="eyebrow" id="formEyebrow">بوابة الحسابات</p>
+        <h2 id="formHeading">تسجيل الدخول</h2>
+        <p class="description" id="formDesc">أدخل رقم هاتفك وكلمة المرور للوصول إلى محفظتك.</p>
+
+        <form id="authForm">
+          <label class="field-label" for="phone">رقم الهاتف</label>
+          <div class="phone-wrap">
+            <input id="phone" type="tel" autocomplete="tel" placeholder="أدخل رقم الهاتف" required>
+          </div>
+
+          <label class="field-label" for="password">كلمة المرور</label>
+          <input id="password" type="password" class="password-input" placeholder="أدخل كلمة المرور" required>
+          <button id="forgotButton" class="text-button forgot-link" type="button">نسيت كلمة المرور؟</button>
+
+          <button id="submitBtn" class="primary-button" type="submit">دخول</button>
+        </form>
+
+        <div id="authMessage" class="message"></div>
+
+        <div class="account-switch">
+          <span id="switchText">ليس لديك حساب؟</span>
+          <button id="switchBtn" class="text-button" type="button">إنشاء حساب جديد</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة التحقق بخطوتين (2FA Modal) -->
+  <section id="twoFaModal" class="modal hidden">
+    <div class="modal-card">
+      <h2>التحقق الثنائي (2FA)</h2>
+      <p class="description" style="margin-bottom:15px; font-size:13px;">تم إرسال رمز التحقق (راجع نافذة تشغيل السيرفر Terminal لعرض الرمز). الرمز صالح لمدة 5 دقائق.</p>
+      
+      <div id="twoFaDevCode" class="dev-code hidden"></div>
+
+      <form id="twoFaForm">
+        <label class="field-label">رمز التحقق (6 أرقام)</label>
+        <input id="twoFaCodeInput" type="text" class="password-input" placeholder="أدخل الكود هنا" maxlength="6" style="text-align:center; font-size:20px; letter-spacing:4px;" required>
+
+        <div style="display:flex; gap:10px; margin-top:10px;">
+          <button type="submit" class="primary-button">تأكيد الرمز</button>
+          <button type="button" id="closeTwoFaBtn" class="primary-button" style="background:var(--muted);">إلغاء</button>
+        </div>
+      </form>
+      <div id="twoFaMessage" class="message"></div>
+    </div>
+  </section>
+
+  <!-- نافذة استعادة كلمة المرور -->
+  <section id="forgotModal" class="modal hidden">
+    <div class="modal-card">
+      <h2>استعادة كلمة المرور</h2>
+      <p class="description" style="margin-bottom:15px; font-size:13px;">تم إرسال رمز الاستعادة إلى <b id="forgotPhoneDisplay" dir="ltr"></b> (راجع نافذة تشغيل السيرفر Terminal لعرض الرمز). الرمز صالح لمدة 5 دقائق.</p>
+
+      <div id="forgotDevCode" class="dev-code hidden"></div>
+
+      <form id="forgotForm">
+        <label class="field-label">رمز الاستعادة (6 أرقام)</label>
+        <input id="forgotCodeInput" type="text" class="password-input" placeholder="أدخل الرمز هنا" maxlength="6" style="text-align:center; font-size:20px; letter-spacing:4px; margin-bottom:12px;" required>
+
+        <label class="field-label">كلمة المرور الجديدة</label>
+        <input id="forgotPasswordInput" type="password" class="password-input" placeholder="أدخل كلمة مرور قوية" style="margin-bottom:15px;" required>
+
+        <div class="modal-buttons">
+          <button type="submit" class="primary-button">تعيين كلمة المرور</button>
+          <button type="button" id="closeForgotBtn" class="primary-button secondary-button">إلغاء</button>
+        </div>
+      </form>
+      <button id="resendForgotBtn" class="text-button" type="button" style="margin-top:10px;">إعادة إرسال الرمز</button>
+      <div id="forgotMessage" class="message"></div>
+    </div>
+  </section>
+
+  <!-- نافذة بيانات المستند (إضافة أو تعديل) -->
+  <section id="docModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="docModalTitle">بيانات المستند</h2>
+      <p class="description" style="margin-bottom:15px; font-size:13px;">أضف تاريخ الانتهاء لتصلك تنبيهات قبل انتهاء صلاحية المستند.</p>
+
+      <form id="docForm">
+        <div id="docTitleField">
+          <label class="field-label" for="docTitleInput">اسم المستند</label>
+          <input id="docTitleInput" type="text" class="form-input" maxlength="60" placeholder="مثال: شهادة جامعية، بطاقة تأمين صحي">
+        </div>
+
+        <label class="field-label" for="docNumberInput">رقم المستند</label>
+        <input id="docNumberInput" type="text" class="form-input" maxlength="50" placeholder="اختياري" dir="ltr" style="text-align:right;">
+
+        <label class="field-label" for="docCountryInput">دولة الإصدار</label>
+        <select id="docCountryInput" class="form-input">
+          <option value="">— اختر الدولة —</option>
+        </select>
+
+        <div class="form-row">
+          <div>
+            <label class="field-label" for="docIssueInput">تاريخ الإصدار</label>
+            <input id="docIssueInput" type="date" class="form-input">
+          </div>
+          <div>
+            <label class="field-label" for="docExpiryInput">تاريخ الانتهاء</label>
+            <input id="docExpiryInput" type="date" class="form-input">
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button type="submit" class="primary-button">حفظ</button>
+          <button type="button" id="closeDocBtn" class="primary-button secondary-button">إلغاء</button>
+        </div>
+      </form>
+      <div id="docMessage" class="message"></div>
+    </div>
+  </section>
+
+  <!-- نافذة مشاركة المستند -->
+  <section id="shareModal" class="modal hidden">
+    <div class="modal-card">
+      <h2>مشاركة المستند</h2>
+      <p class="description" style="margin-bottom:15px; font-size:13px;">أنشئ رابطاً مؤقتاً يمكن لأي شخص يملكه عرض <b id="shareDocTitle"></b> حتى انتهاء صلاحيته.</p>
+
+      <label class="field-label" for="shareDurationInput">مدة صلاحية الرابط</label>
+      <select id="shareDurationInput" class="form-input">
+        <option value="1">ساعة واحدة</option>
+        <option value="24" selected>24 ساعة</option>
+        <option value="168">7 أيام</option>
+      </select>
+
+      <div class="modal-buttons">
+        <button id="createShareBtn" type="button" class="primary-button">إنشاء رابط</button>
+        <button id="closeShareBtn" type="button" class="primary-button secondary-button">إغلاق</button>
+      </div>
+
+      <div id="shareResult" class="hidden">
+        <div class="share-link-row">
+          <input id="shareLinkInput" type="text" class="form-input" readonly>
+          <button id="copyShareBtn" type="button" class="primary-button">نسخ</button>
+        </div>
+        <p id="shareExpiryText" class="message"></p>
+      </div>
+
+      <button id="revokeShareBtn" type="button" class="remove-button hidden" style="margin-top:10px;">إلغاء جميع روابط المشاركة لهذا المستند</button>
+    </div>
+  </section>
+
+  <!-- نافذة الملف الشخصي -->
+  <section id="profileModal" class="modal hidden">
+    <div class="modal-card">
+      <h2>إعدادات الملف الشخصي</h2>
+      <p class="description" style="margin-bottom:15px; font-size:13px;">تعديل الاسم، الصورة الشخصية، أو كلمة المرور.</p>
+      
+      <form id="profileForm">
+        <label class="field-label">الاسم الشخصي</label>
+        <input id="profileNameInput" type="text" class="password-input" placeholder="أدخل اسمك" style="margin-bottom:12px;">
+
+        <label class="field-label">تغيير الصورة الشخصية</label>
+        <input id="profileAvatarInput" type="file" accept="image/*" style="margin-bottom:15px; display:block;">
+
+        <label class="field-label">كلمة المرور الجديدة (اختياري)</label>
+        <input id="profilePasswordInput" type="password" class="password-input" placeholder="اتركه فارغاً إذا لم ترغب بتغييرها" style="margin-bottom:12px;">
+
+        <label class="field-label">كلمة المرور الحالية (مطلوبة عند تغيير كلمة المرور)</label>
+        <input id="profileCurrentPasswordInput" type="password" class="password-input" placeholder="أدخل كلمة المرور الحالية" style="margin-bottom:15px;">
+
+        <div style="display:flex; gap:10px;">
+          <button type="submit" class="primary-button">حفظ التغييرات</button>
+          <button type="button" id="closeProfileBtn" class="primary-button" style="background:var(--muted);">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- نافذة تكبير الصورة -->
+  <section id="imageViewerModal" class="modal hidden">
+    <div class="image-modal-card">
+      <img id="fullImageView" class="full-image" src="" alt="عرض الوثيقة">
+      <div style="display:flex; gap:10px;">
+        <a id="downloadImageBtn" class="close-image-btn" href="#" style="text-decoration:none;">⬇ تحميل</a>
+        <button id="deleteImageBtn" class="close-image-btn" type="button" style="color:var(--danger);">🗑️ حذف الصفحة</button>
+        <button id="closeImageBtn" class="close-image-btn" type="button">إغلاق المعاينة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- الواجهة الرئيسية والوثائق -->
+  <main id="dashboard" class="dashboard hidden">
+    <header class="dashboard-header">
+      <div class="header-content">
+        <div class="header-top">
+          <div class="user-info">
+            <div class="avatar" id="userAvatarContainer">👤</div>
+            <div>
+              <span class="small-label" id="userNameDisplay">المستخدم</span>
+              <strong id="userPhoneDisplay">--</strong>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button id="profileButton" class="text-button" type="button">⚙️ الملف الشخصي</button>
+            <button id="logoutButton" class="text-button" type="button">تسجيل الخروج</button>
+          </div>
+        </div>
+        <div class="dashboard-heading">
+          <h1>المستندات والوثائق</h1>
+          <p>يمكنك رفع الوثائق الخاصة بك واستعراضها بكل سهولة.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="dashboard-content">
+      <div id="expiryAlerts" class="expiry-alerts hidden"></div>
+
+      <div class="section-title">
+        <div>
+          <h2>قائمة المستندات</h2>
+          <p>اختر الوثيقة المناسبة وارفع صفحاتها (صور أو PDF).</p>
+        </div>
+        <button id="addDocButton" class="primary-button add-doc-button" type="button">＋ إضافة مستند جديد</button>
+      </div>
+
+      <div id="documentsGrid" class="documents-grid"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    "use strict";
+
+    let phoneInput = null;
+    let isSignupMode = false;
+    let docs = [];
+    let currentUser = null;
+    let currentUserData = {};
+    let tempPhoneFor2FA = null;
+    let editingDocId = null;
+    let sharingDocId = null;
+    let forgotPhone = null;
+
+    const ACCEPTED_TYPES = "image/png,image/jpeg,image/webp,application/pdf";
+    const MAX_DOC_SIZE = 5 * 1024 * 1024;
+    const MAX_FILES_PER_DOC = 10;
+    const EXPIRY_WARNING_DAYS = 30;
+
+    const $ = s => document.querySelector(s);
+    const $$ = s => [...document.querySelectorAll(s)];
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (typeof window.intlTelInput === "function") {
+        phoneInput = window.intlTelInput($("#phone"), {
+          initialCountry: "ps",
+          preferredCountries: ["ps", "jo", "sa", "ae"],
+          separateDialCode: true,
+          nationalMode: true,
+          utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.2.1/js/utils.js"
+        });
+      }
+
+      populateCountries();
+      setupEvents();
+      setupDocumentEvents();
+      setupForgotEvents();
+      setupPasswordRules("#password", () => isSignupMode);
+      setupPasswordRules("#forgotPasswordInput", () => true);
+      setupPasswordRules("#profilePasswordInput", input => input.value.length > 0);
+
+      // استعادة الجلسة من الكوكي إن كانت لا تزال صالحة
+      if (await fetchUserData()) {
+        showDashboard();
+        await fetchDocuments();
+      }
+    });
+
+    // طلب للخادم مع إعادة المستخدم لصفحة الدخول عند انتهاء الجلسة
+    async function api(url, options = {}) {
+      const res = await fetch(url, { credentials: "same-origin", ...options });
+      if (res.status === 401 && currentUser) {
+        resetToLogin();
+        showToast("انتهت الجلسة، يرجى تسجيل الدخول مجدداً.");
+      }
+      return res;
+    }
+
+    function postJson(url, payload) {
+      return api(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    async function readError(res, fallback) {
+      try {
+        const data = await res.json();
+        return data.error || fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    async function fetchUserData() {
+      try {
+        const res = await api('/api/me');
+        const data = res.ok ? await res.json() : {};
+        if (data.phone) {
+          currentUserData = data;
+          currentUser = data.phone;
+          updateHeaderUserInfo();
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function resetToLogin() {
+      currentUser = null;
+      currentUserData = {};
+      docs = [];
+      $("#dashboard").classList.add("hidden");
+      $$(".modal").forEach(m => m.classList.add("hidden"));
+      $("#authPage").classList.remove("hidden");
+      $("#password").value = "";
+      refreshPasswordRules();
+    }
+
+    function updateHeaderUserInfo() {
+      $("#userPhoneDisplay").textContent = currentUser;
+      $("#userNameDisplay").textContent = currentUserData.name || "مستخدم النظام";
+      const avatarContainer = $("#userAvatarContainer");
+      if (currentUserData.avatar) {
+        avatarContainer.innerHTML = `<img src="${currentUserData.avatar}" alt="صورة المستخدم">`;
+      } else {
+        avatarContainer.innerHTML = `👤`;
+      }
+    }
+
+    async function fetchDocuments() {
+      if (!currentUser) return;
+      try {
+        const res = await api('/api/documents');
+        if (res.ok) {
+          docs = (await res.json()).documents;
+          renderDocuments();
+        }
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const toast = $("#toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function showDashboard() {
+      $("#authPage").classList.add("hidden");
+      $("#dashboard").classList.remove("hidden");
+      updateHeaderUserInfo();
+      renderDocuments();
+    }
+
+    function setupEvents() {
+      $("#switchBtn").addEventListener("click", () => {
+        isSignupMode = !isSignupMode;
+        $("#authMessage").textContent = "";
+        if (isSignupMode) {
+          $("#formHeading").textContent = "إنشاء حساب جديد";
+          $("#formDesc").textContent = "أدخل رقم هاتفك وكلمة مرور جديدة للتسجيل.";
+          $("#submitBtn").textContent = "تسجيل وحفظ";
+          $("#switchText").textContent = "لديك حساب بالفعل؟";
+          $("#switchBtn").textContent = "تسجيل الدخول";
+        } else {
+          $("#formHeading").textContent = "تسجيل الدخول";
+          $("#formDesc").textContent = "أدخل رقم هاتفك وكلمة المرور للوصول إلى محفظتك.";
+          $("#submitBtn").textContent = "دخول";
+          $("#switchText").textContent = "ليس لديك حساب؟";
+          $("#switchBtn").textContent = "إنشاء حساب جديد";
+        }
+        $("#forgotButton").classList.toggle("hidden", isSignupMode);
+        refreshPasswordRules();
+      });
+
+      $("#authForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const msgEl = $("#authMessage");
+        msgEl.textContent = "";
+        msgEl.className = "message";
+
+        if (!phoneInput || !phoneInput.isValidNumber()) {
+          msgEl.textContent = "يرجى إدخال رقم هاتف صحيح.";
+          msgEl.classList.add("error");
+          return;
+        }
+
+        const phone = phoneInput.getNumber();
+        const password = $("#password").value.trim();
+        const endpoint = isSignupMode ? '/api/register' : '/api/login';
+
+        if (isSignupMode && !passwordIsStrong(password)) {
+          msgEl.textContent = WEAK_PASSWORD_MSG;
+          msgEl.classList.add("error");
+          return;
+        }
+
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone, password })
+          });
+
+          const result = await res.json();
+
+          if (res.ok) {
+            if (isSignupMode) {
+              msgEl.textContent = "تم إنشاء الحساب بنجاح! يمكنك تسجيل الدخول الآن.";
+              msgEl.classList.add("success");
+              isSignupMode = false;
+              $("#formHeading").textContent = "تسجيل الدخول";
+              $("#submitBtn").textContent = "دخول";
+              $("#switchText").textContent = "ليس لديك حساب؟";
+              $("#switchBtn").textContent = "إنشاء حساب جديد";
+              $("#forgotButton").classList.remove("hidden");
+              refreshPasswordRules();
+            } else {
+              if (result.requires_2fa) {
+                tempPhoneFor2FA = result.phone;
+                showDevCode("#twoFaDevCode", "#twoFaCodeInput", result.devCode);
+                $("#twoFaMessage").textContent = "";
+                $("#twoFaModal").classList.remove("hidden");
+              }
+            }
+          } else {
+            msgEl.textContent = result.error || "حدث خطأ أثناء العملية.";
+            msgEl.classList.add("error");
+          }
+        } catch (err) {
+          msgEl.textContent = "تعذر الاتصال بالخادم.";
+          msgEl.classList.add("error");
+        }
+      });
+
+      // التعامل مع إرسال رمز 2FA
+      $("#twoFaForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const code = $("#twoFaCodeInput").value.trim();
+        const msgEl = $("#twoFaMessage");
+        msgEl.textContent = "";
+
+        try {
+          const res = await fetch('/api/verify-2fa', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: tempPhoneFor2FA, code })
+          });
+
+          const result = await res.json();
+          if (res.ok) {
+            $("#twoFaModal").classList.add("hidden");
+            await fetchUserData();
+            showDashboard();
+            await fetchDocuments();
+          } else {
+            msgEl.textContent = result.error || "رمز التحقق غير صحيح.";
+            msgEl.className = "message error";
+          }
+        } catch (err) {
+          msgEl.textContent = "تعذر الاتصال بالخادم.";
+          msgEl.classList.add("error");
+        }
+      });
+
+      $("#closeTwoFaBtn").addEventListener("click", () => {
+        $("#twoFaModal").classList.add("hidden");
+      });
+
+      $("#profileButton").addEventListener("click", () => {
+        $("#profileNameInput").value = currentUserData.name || "";
+        $("#profilePasswordInput").value = "";
+        $("#profileCurrentPasswordInput").value = "";
+        $("#profileAvatarInput").value = "";
+        refreshPasswordRules();
+        $("#profileModal").classList.remove("hidden");
+      });
+
+      $("#closeProfileBtn").addEventListener("click", () => {
+        $("#profileModal").classList.add("hidden");
+      });
+
+      $("#profileForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const newName = $("#profileNameInput").value.trim();
+        const newPassword = $("#profilePasswordInput").value.trim();
+        const currentPassword = $("#profileCurrentPasswordInput").value.trim();
+        const avatarFile = $("#profileAvatarInput").files[0];
+
+        if (newPassword && !passwordIsStrong(newPassword)) {
+          showToast(WEAK_PASSWORD_MSG);
+          return;
+        }
+
+        if (newPassword && !currentPassword) {
+          showToast("يرجى إدخال كلمة المرور الحالية لتغيير كلمة المرور.");
+          return;
+        }
+
+        const sendUpdate = async (avatarData) => {
+          try {
+            const res = await postJson('/api/update-profile', {
+              name: newName,
+              password: newPassword,
+              currentPassword,
+              avatar: avatarData
+            });
+
+            if (res.ok) {
+              const result = await res.json();
+              currentUserData = { ...currentUserData, ...result.user };
+              updateHeaderUserInfo();
+              $("#profileModal").classList.add("hidden");
+              showToast("تم تحديث الملف الشخصي بنجاح!");
+            } else if (res.status !== 401) {
+              showToast("فشل الحفظ: " + await readError(res, "خطأ غير معروف"));
+            }
+          } catch (err) {
+            showToast("تعذر الاتصال بالخادم لتحديث البيانات.");
+          }
+        };
+
+        if (avatarFile) {
+          if (avatarFile.size > 2 * 1024 * 1024) {
+            showToast("حجم الصورة كبير جداً، يرجى اختيار صورة أصغر من 2MB.");
+            return;
+          }
+
+          const reader = new FileReader();
+          reader.onload = async () => {
+            await sendUpdate(reader.result);
+          };
+          reader.readAsDataURL(avatarFile);
+        } else {
+          await sendUpdate(null);
+        }
+      });
+
+      $("#logoutButton").addEventListener("click", async () => {
+        try {
+          await postJson('/api/logout', {});
+        } catch (e) {}
+        resetToLogin();
+      });
+
+      $("#closeImageBtn").addEventListener("click", () => $("#imageViewerModal").classList.add("hidden"));
+      $("#imageViewerModal").addEventListener("click", e => {
+        if (e.target === $("#imageViewerModal")) $("#imageViewerModal").classList.add("hidden");
+      });
+    }
+
+    let viewerFile = null;
+
+    function openImageViewer(src, docId, fileId) {
+      viewerFile = { docId, fileId };
+      $("#fullImageView").src = src;
+      $("#downloadImageBtn").href = src + "&download=1";
+      $("#imageViewerModal").classList.remove("hidden");
+    }
+
+    // ---------- أدوات مساعدة ----------
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const arNum = n => n.toLocaleString("ar-EG");
+    const regionNames = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["ar"], { type: "region" }) : null;
+
+    function countryName(code) {
+      if (!code) return "";
+      try {
+        return regionNames ? regionNames.of(code.toUpperCase()) : code.toUpperCase();
+      } catch (e) {
+        return code.toUpperCase();
+      }
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      return new Date(iso + "T00:00:00").toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
+    }
+
+    function daysText(n) {
+      if (n === 1) return "يوم واحد";
+      if (n === 2) return "يومين";
+      if (n <= 10) return `${arNum(n)} أيام`;
+      return `${arNum(n)} يوماً`;
+    }
+
+    function pagesText(n) {
+      if (n === 1) return "صفحة واحدة";
+      if (n === 2) return "صفحتان";
+      if (n <= 10) return `${arNum(n)} صفحات`;
+      return `${arNum(n)} صفحة`;
+    }
+
+    function daysUntil(iso) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.round((new Date(iso + "T00:00:00") - today) / 86400000);
+    }
+
+    // حالة صلاحية المستند حسب تاريخ الانتهاء
+    function expiryInfo(doc) {
+      if (!doc.expiryDate) return null;
+      const days = daysUntil(doc.expiryDate);
+      if (days < 0) {
+        return { cls: "expired", short: "منتهية الصلاحية", long: `انتهت صلاحية ${doc.title} منذ ${daysText(-days)}` };
+      }
+      if (days === 0) {
+        return { cls: "soon", short: "تنتهي اليوم", long: `تنتهي صلاحية ${doc.title} اليوم` };
+      }
+      if (days <= EXPIRY_WARNING_DAYS) {
+        return { cls: "soon", short: `تنتهي خلال ${daysText(days)}`, long: `تنتهي صلاحية ${doc.title} خلال ${daysText(days)}` };
+      }
+      return { cls: "uploaded", short: "سارية المفعول", long: "" };
+    }
+
+    function populateCountries() {
+      const select = $("#docCountryInput");
+      const data = window.intlTelInputGlobals ? window.intlTelInputGlobals.getCountryData() : [];
+      const options = data
+        .map(c => ({ code: c.iso2, name: countryName(c.iso2) }))
+        .sort((a, b) => a.name.localeCompare(b.name, "ar"));
+      select.innerHTML = `<option value="">— اختر الدولة —</option>` +
+        options.map(o => `<option value="${o.code}">${esc(o.name)}</option>`).join("");
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ---------- عرض المستندات ----------
+    function renderExpiryAlerts() {
+      const box = $("#expiryAlerts");
+      const alerts = docs
+        .map(doc => ({ doc, info: expiryInfo(doc) }))
+        .filter(a => a.info && a.info.cls !== "uploaded")
+        .sort((a, b) => a.doc.expiryDate.localeCompare(b.doc.expiryDate));
+
+      if (!alerts.length) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.innerHTML = `<h3>⚠️ تنبيهات الصلاحية</h3><ul>` +
+        alerts.map(a => `<li class="${a.info.cls}">${esc(a.info.long)} (${formatDate(a.doc.expiryDate)})</li>`).join("") +
+        `</ul>`;
+      box.classList.remove("hidden");
+    }
+
+    function renderFiles(doc) {
+      const thumbs = doc.files.map((f, i) => `
+        <div class="file-thumb" data-open="${doc.id}" data-file-id="${f.id}" title="الصفحة ${arNum(i + 1)}">
+          ${f.type === "application/pdf"
+            ? `<div class="pdf-tile">📑<br>PDF</div>`
+            : `<img src="${f.url}" alt="${esc(doc.title)} - الصفحة ${arNum(i + 1)}">`}
+          <div class="thumb-actions">
+            <a class="thumb-btn" href="${f.url}&download=1" title="تحميل" data-stop>⬇</a>
+            <button class="thumb-btn danger" type="button" title="حذف الصفحة" data-remove-file="${doc.id}" data-file-id="${f.id}">✕</button>
+          </div>
+        </div>`).join("");
+
+      const addTile = doc.files.length < MAX_FILES_PER_DOC
+        ? `<label class="add-file-tile">＋ إضافة صفحة<input type="file" multiple data-upload="${doc.id}" accept="${ACCEPTED_TYPES}"></label>`
+        : "";
+
+      return `<div class="files-grid">${thumbs}${addTile}</div>`;
+    }
+
+    function renderCard(doc) {
+      const info = expiryInfo(doc);
+      const hasFiles = doc.files.length > 0;
+      const badge = info
+        ? `<span class="status ${info.cls}">${info.short}</span>`
+        : `<span class="status ${hasFiles ? "uploaded" : ""}">${hasFiles ? "تم الرفع" : "غير مرفوع"}</span>`;
+
+      const details = [
+        doc.number && `<li>رقم المستند: <b dir="ltr">${esc(doc.number)}</b></li>`,
+        doc.country && `<li>دولة الإصدار: <b>${esc(countryName(doc.country))}</b></li>`,
+        doc.issueDate && `<li>تاريخ الإصدار: <b>${formatDate(doc.issueDate)}</b></li>`,
+        doc.expiryDate && `<li>تاريخ الانتهاء: <b>${formatDate(doc.expiryDate)}</b></li>`
+      ].filter(Boolean).join("");
+
+      return `
+        <article class="document-card">
+          <div>
+            <div class="document-heading">
+              <div class="document-title">
+                <div class="document-icon">${doc.custom ? "🗂️" : "📄"}</div>
+                <div>
+                  <h3>${esc(doc.title)}</h3>
+                  <span class="document-code">${doc.custom ? "مستند مخصص" : doc.code}${hasFiles ? ` · ${pagesText(doc.files.length)}` : ""}</span>
+                </div>
+              </div>
+              ${badge}
+            </div>
+
+            ${details ? `<ul class="doc-details">${details}</ul>` : ""}
+
+            ${hasFiles
+              ? renderFiles(doc)
+              : `<label class="upload-area">
+                   <input type="file" multiple data-upload="${doc.id}" accept="${ACCEPTED_TYPES}">
+                   <div class="upload-icon">📤</div>
+                   <strong>رفع ${esc(doc.title)}</strong>
+                   <small>PNG, JPG, WEBP, PDF حتى 5MB لكل ملف · يمكنك رفع عدة صفحات</small>
+                 </label>`}
+          </div>
+
+          <div class="document-actions">
+            <button class="text-button" type="button" data-edit="${doc.id}">✏️ البيانات</button>
+            ${hasFiles ? `<button class="text-button" type="button" data-share="${doc.id}">🔗 مشاركة${doc.shared ? " (نشط)" : ""}</button>` : ""}
+            ${doc.custom || hasFiles || details
+              ? `<button class="remove-button" type="button" data-remove-doc="${doc.id}">🗑️ ${doc.custom ? "حذف المستند" : "حذف الملفات والبيانات"}</button>`
+              : ""}
+          </div>
+        </article>`;
+    }
+
+    function renderDocuments() {
+      const grid = $("#documentsGrid");
+      if (!grid) return;
+      grid.innerHTML = docs.map(renderCard).join("");
+      renderExpiryAlerts();
+    }
+
+    // ---------- العمليات على المستندات ----------
+    const findDoc = id => docs.find(d => d.id === id);
+
+    async function uploadFiles(docId, fileList) {
+      const doc = findDoc(docId);
+      const files = [...fileList];
+      if (doc && doc.files.length + files.length > MAX_FILES_PER_DOC) {
+        showToast(`الحد الأقصى ${arNum(MAX_FILES_PER_DOC)} صفحات للمستند الواحد.`);
+        return;
+      }
+
+      let uploaded = 0;
+      for (const file of files) {
+        if (file.size > MAX_DOC_SIZE) {
+          showToast(`الملف "${file.name}" أكبر من 5MB.`);
+          continue;
+        }
+        try {
+          const res = await postJson('/api/upload', { docId, fileData: await readFileAsDataUrl(file) });
+          if (res.ok) {
+            uploaded++;
+          } else if (res.status === 401) {
+            return;
+          } else {
+            showToast("فشل الرفع: " + await readError(res, "خطأ غير معروف"));
+          }
+        } catch (err) {
+          showToast("تعذر الاتصال بالخادم لرفع الملف.");
+        }
+      }
+
+      if (uploaded) {
+        await fetchDocuments();
+        showToast(uploaded === 1 ? "تم حفظ الملف بنجاح!" : `تم حفظ ${arNum(uploaded)} ملفات بنجاح!`);
+      }
+    }
+
+    async function postAndRefresh(url, payload, successMsg) {
+      try {
+        const res = await postJson(url, payload);
+        if (res.ok) {
+          await fetchDocuments();
+          if (successMsg) showToast(successMsg);
+          return true;
+        }
+        if (res.status !== 401) showToast(await readError(res, "حدث خطأ أثناء العملية."));
+      } catch (e) {
+        showToast("تعذر الاتصال بالخادم.");
+      }
+      return false;
+    }
+
+    function openDocModal(docId) {
+      const doc = docId ? findDoc(docId) : null;
+      editingDocId = docId || null;
+
+      $("#docModalTitle").textContent = doc ? `بيانات ${doc.title}` : "إضافة مستند جديد";
+      $("#docTitleField").classList.toggle("hidden", Boolean(doc && !doc.custom));
+      $("#docTitleInput").value = doc ? doc.title : "";
+      $("#docTitleInput").required = !doc || doc.custom;
+      $("#docNumberInput").value = doc ? doc.number : "";
+      $("#docCountryInput").value = doc ? doc.country : "";
+      $("#docIssueInput").value = doc ? doc.issueDate : "";
+      $("#docExpiryInput").value = doc ? doc.expiryDate : "";
+      $("#docMessage").textContent = "";
+      $("#docModal").classList.remove("hidden");
+    }
+
+    function openShareModal(docId) {
+      const doc = findDoc(docId);
+      sharingDocId = docId;
+      $("#shareDocTitle").textContent = doc.title;
+      $("#shareResult").classList.add("hidden");
+      $("#revokeShareBtn").classList.toggle("hidden", !doc.shared);
+      $("#shareModal").classList.remove("hidden");
+    }
+
+    function setupDocumentEvents() {
+      const grid = $("#documentsGrid");
+
+      grid.addEventListener("change", e => {
+        const input = e.target.closest("[data-upload]");
+        if (!input || !input.files.length) return;
+        uploadFiles(input.dataset.upload, input.files);
+        input.value = "";
+      });
+
+      grid.addEventListener("click", async e => {
+        if (e.target.closest("[data-stop]")) return;
+
+        const removeFile = e.target.closest("[data-remove-file]");
+        if (removeFile) {
+          e.stopPropagation();
+          if (confirm("هل تريد حذف هذه الصفحة؟")) {
+            await postAndRefresh('/api/delete-file', { docId: removeFile.dataset.removeFile, fileId: removeFile.dataset.fileId }, "تم حذف الصفحة.");
+          }
+          return;
+        }
+
+        const open = e.target.closest("[data-open]");
+        if (open) {
+          const file = findDoc(open.dataset.open).files.find(f => f.id === open.dataset.fileId);
+          if (file.type === "application/pdf") window.open(file.url, "_blank", "noopener");
+          else openImageViewer(file.url, open.dataset.open, file.id);
+          return;
+        }
+
+        const edit = e.target.closest("[data-edit]");
+        if (edit) return openDocModal(edit.dataset.edit);
+
+        const share = e.target.closest("[data-share]");
+        if (share) return openShareModal(share.dataset.share);
+
+        const removeDoc = e.target.closest("[data-remove-doc]");
+        if (removeDoc) {
+          const doc = findDoc(removeDoc.dataset.removeDoc);
+          const question = doc.custom
+            ? `هل تريد حذف "${doc.title}" وجميع صفحاته نهائياً؟`
+            : `هل تريد حذف جميع صفحات وبيانات "${doc.title}"؟ سيبقى المستند في القائمة فارغاً لتتمكن من رفعه مجدداً.`;
+          if (confirm(question)) {
+            await postAndRefresh('/api/documents/delete', { docId: doc.id }, doc.custom ? "تم حذف المستند." : "تم حذف ملفات وبيانات المستند.");
+          }
+        }
+      });
+
+      $("#deleteImageBtn").addEventListener("click", async () => {
+        if (!viewerFile || !confirm("هل تريد حذف هذه الصفحة؟")) return;
+        if (await postAndRefresh('/api/delete-file', viewerFile, "تم حذف الصفحة.")) {
+          $("#imageViewerModal").classList.add("hidden");
+        }
+      });
+
+      $("#addDocButton").addEventListener("click", () => openDocModal(null));
+      $("#closeDocBtn").addEventListener("click", () => $("#docModal").classList.add("hidden"));
+
+      $("#docForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const payload = {
+          docId: editingDocId,
+          title: $("#docTitleInput").value.trim(),
+          number: $("#docNumberInput").value.trim(),
+          country: $("#docCountryInput").value,
+          issueDate: $("#docIssueInput").value,
+          expiryDate: $("#docExpiryInput").value
+        };
+
+        try {
+          const res = await postJson('/api/documents/save', payload);
+          if (res.ok) {
+            $("#docModal").classList.add("hidden");
+            await fetchDocuments();
+            showToast(editingDocId ? "تم حفظ بيانات المستند." : "تمت إضافة المستند، يمكنك الآن رفع صفحاته.");
+          } else if (res.status !== 401) {
+            $("#docMessage").textContent = await readError(res, "حدث خطأ أثناء الحفظ.");
+            $("#docMessage").className = "message error";
+          }
+        } catch (err) {
+          $("#docMessage").textContent = "تعذر الاتصال بالخادم.";
+          $("#docMessage").className = "message error";
+        }
+      });
+
+      $("#closeShareBtn").addEventListener("click", () => $("#shareModal").classList.add("hidden"));
+
+      $("#createShareBtn").addEventListener("click", async () => {
+        try {
+          const res = await postJson('/api/share', { docId: sharingDocId, hours: Number($("#shareDurationInput").value) });
+          if (res.ok) {
+            const result = await res.json();
+            $("#shareLinkInput").value = location.origin + result.url;
+            $("#shareExpiryText").textContent = "صالح حتى " + new Date(result.expires).toLocaleString("ar-EG");
+            $("#shareResult").classList.remove("hidden");
+            $("#revokeShareBtn").classList.remove("hidden");
+            await fetchDocuments();
+          } else if (res.status !== 401) {
+            showToast(await readError(res, "تعذر إنشاء الرابط."));
+          }
+        } catch (err) {
+          showToast("تعذر الاتصال بالخادم.");
+        }
+      });
+
+      $("#copyShareBtn").addEventListener("click", async () => {
+        const input = $("#shareLinkInput");
+        try {
+          await navigator.clipboard.writeText(input.value);
+        } catch (e) {
+          input.select();
+          document.execCommand("copy");
+        }
+        showToast("تم نسخ الرابط.");
+      });
+
+      $("#revokeShareBtn").addEventListener("click", async () => {
+        if (!confirm("سيتوقف عمل جميع الروابط المشاركة لهذا المستند. هل تريد المتابعة؟")) return;
+        if (await postAndRefresh('/api/share/revoke', { docId: sharingDocId }, "تم إلغاء روابط المشاركة.")) {
+          $("#shareModal").classList.add("hidden");
+        }
+      });
+    }
+
+    // ---------- استعادة كلمة المرور ----------
+    // ---------- شروط كلمة المرور القوية (نفس الشروط في الخادم) ----------
+    const PASSWORD_RULES = [
+      { label: "8 أحرف على الأقل", test: p => p.length >= 8 },
+      { label: "حرف إنجليزي كبير (A-Z)", test: p => /[A-Z]/.test(p) },
+      { label: "حرف إنجليزي صغير (a-z)", test: p => /[a-z]/.test(p) },
+      { label: "رقم (0-9)", test: p => /[0-9٠-٩]/.test(p) },
+      { label: "رمز خاص مثل ! @ # $", test: p => /[!-\/:-@\[-`{-~]/.test(p) }
+    ];
+    const WEAK_PASSWORD_MSG = "كلمة المرور ضعيفة، يرجى استيفاء جميع الشروط الموضحة أسفل الحقل.";
+    const passwordRuleUpdaters = [];
+
+    const passwordIsStrong = p => PASSWORD_RULES.every(rule => rule.test(p)) && p.length <= 128;
+
+    // قائمة تحت حقل كلمة المرور يُشطب فيها كل شرط عند تحقيقه
+    function setupPasswordRules(inputSelector, isActive) {
+      const input = $(inputSelector);
+      const box = document.createElement("div");
+      box.className = "pw-rules hidden";
+      box.innerHTML = `<div class="pw-meter"><span></span></div><ul>` +
+        PASSWORD_RULES.map(rule => `<li>${rule.label}</li>`).join("") + `</ul>`;
+      input.insertAdjacentElement("afterend", box);
+
+      const update = () => {
+        const value = input.value;
+        const passed = PASSWORD_RULES.map(rule => rule.test(value));
+        const score = passed.filter(Boolean).length;
+        box.classList.toggle("hidden", !isActive(input));
+        [...box.querySelectorAll("li")].forEach((li, i) => li.classList.toggle("ok", passed[i]));
+        const meter = box.querySelector(".pw-meter span");
+        meter.style.width = `${(score / PASSWORD_RULES.length) * 100}%`;
+        meter.className = score === PASSWORD_RULES.length ? "strong" : score >= 3 ? "medium" : "weak";
+      };
+      input.addEventListener("input", update);
+      passwordRuleUpdaters.push(update);
+      update();
+    }
+
+    function refreshPasswordRules() {
+      passwordRuleUpdaters.forEach(update => update());
+    }
+
+    // في وضع الاختبار يعيد الخادم الرمز (devCode) فنعرضه ونملأ الحقل تلقائياً
+    function showDevCode(boxSelector, inputSelector, code) {
+      const box = $(boxSelector);
+      $(inputSelector).value = code || "";
+      box.classList.toggle("hidden", !code);
+      if (code) box.innerHTML = `🧪 وضع الاختبار - رمز التحقق:<b>${esc(code)}</b>`;
+    }
+
+    async function requestResetCode() {
+      const res = await fetch('/api/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: forgotPhone })
+      });
+      if (!res.ok) throw new Error(await readError(res, "تعذر إرسال الرمز."));
+      const result = await res.json();
+      showDevCode("#forgotDevCode", "#forgotCodeInput", result.devCode);
+    }
+
+    function setupForgotEvents() {
+      $("#forgotButton").addEventListener("click", async () => {
+        const msgEl = $("#authMessage");
+        msgEl.className = "message";
+        if (!phoneInput || !phoneInput.isValidNumber()) {
+          msgEl.textContent = "يرجى إدخال رقم هاتفك أولاً ثم الضغط على نسيت كلمة المرور.";
+          msgEl.classList.add("error");
+          return;
+        }
+        forgotPhone = phoneInput.getNumber();
+        try {
+          await requestResetCode();
+          msgEl.textContent = "";
+          $("#forgotPhoneDisplay").textContent = forgotPhone;
+          $("#forgotPasswordInput").value = "";
+          refreshPasswordRules();
+          $("#forgotMessage").textContent = "";
+          $("#forgotModal").classList.remove("hidden");
+        } catch (err) {
+          msgEl.textContent = err.message === "Failed to fetch" ? "تعذر الاتصال بالخادم." : err.message;
+          msgEl.classList.add("error");
+        }
+      });
+
+      $("#resendForgotBtn").addEventListener("click", async () => {
+        const msgEl = $("#forgotMessage");
+        try {
+          await requestResetCode();
+          msgEl.textContent = "تم إرسال رمز جديد.";
+          msgEl.className = "message success";
+        } catch (err) {
+          msgEl.textContent = err.message;
+          msgEl.className = "message error";
+        }
+      });
+
+      $("#closeForgotBtn").addEventListener("click", () => $("#forgotModal").classList.add("hidden"));
+
+      $("#forgotForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const msgEl = $("#forgotMessage");
+        if (!passwordIsStrong($("#forgotPasswordInput").value.trim())) {
+          msgEl.textContent = WEAK_PASSWORD_MSG;
+          msgEl.className = "message error";
+          return;
+        }
+        try {
+          const res = await fetch('/api/reset-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              phone: forgotPhone,
+              code: $("#forgotCodeInput").value.trim(),
+              password: $("#forgotPasswordInput").value.trim()
+            })
+          });
+          if (res.ok) {
+            $("#forgotModal").classList.add("hidden");
+            $("#password").value = "";
+            $("#authMessage").textContent = "تم تغيير كلمة المرور بنجاح، يمكنك تسجيل الدخول الآن.";
+            $("#authMessage").className = "message success";
+          } else {
+            msgEl.textContent = await readError(res, "تعذر تغيير كلمة المرور.");
+            msgEl.className = "message error";
+          }
+        } catch (err) {
+          msgEl.textContent = "تعذر الاتصال بالخادم.";
+          msgEl.className = "message error";
+        }
+      });
+    }
+  </script>
+</body>
+</html>
